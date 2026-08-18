@@ -27,14 +27,38 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
 
         body {
             font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-            background: var(--bg);
+            background: #060a0c;
             min-height: 100vh;
             padding: 30px 20px;
             position: relative;
             overflow-x: hidden;
         }
 
+        /* 动态渐变背景光晕 */
         body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(ellipse at 30% 20%, rgba(74, 92, 58, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(240, 192, 64, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(74, 92, 58, 0.06) 0%, transparent 40%);
+            animation: bgShift 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes bgShift {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(2%, -1%); }
+            50% { transform: translate(-1%, 2%); }
+            75% { transform: translate(1%, -2%); }
+        }
+
+        /* 网格线 + 扫描线 */
+        body::after {
             content: '';
             position: fixed;
             top: 0;
@@ -42,9 +66,22 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             width: 100%;
             height: 100%;
             background:
-                linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
-            background-size: 40px 40px;
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+            background-size: 40px 40px, 40px 40px, 100% 4px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 暗角 */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%);
             pointer-events: none;
             z-index: 0;
         }
@@ -64,10 +101,17 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             animation: floatUp 10s linear infinite;
             opacity: 0;
         }
+        .particle.glow {
+            box-shadow: 0 0 6px 2px currentColor;
+        }
+        .particle.star {
+            border-radius: 0;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
         @keyframes floatUp {
             0% {
                 opacity: 0;
-                transform: translateY(100vh) scale(0);
+                transform: translateY(100vh) scale(0) rotate(0deg);
             }
             10% {
                 opacity: 0.6;
@@ -77,7 +121,7 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             }
             100% {
                 opacity: 0;
-                transform: translateY(-10vh) scale(1.5);
+                transform: translateY(-10vh) scale(1.5) rotate(180deg);
             }
         }
 
@@ -94,7 +138,7 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             margin-bottom: 6px;
         }
         .title {
-            font-size: 30px;
+            font-size: 40px;
             font-weight: 900;
             letter-spacing: 6px;
             background: linear-gradient(180deg, #f0c040 0%, #c89820 40%, #8b6914 100%);
@@ -139,78 +183,72 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             max-width: 210px;
         }
 
-        /* ========== 3D翻牌卡槽 ========== */
+        /* ========== 上下滚轴卡槽 ========== */
         .card-slot {
             aspect-ratio: 3 / 4;
             width: 100%;
-            perspective: 800px;
-            cursor: default;
-        }
-
-        .card-inner {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-            border-radius: 14px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        }
-
-        .card-inner.flipping {
-            animation: cardFlipRapid 0.15s linear infinite;
-        }
-
-        .card-inner.flipped {
-            transform: rotateY(180deg);
-        }
-
-        @keyframes cardFlipRapid {
-            0%   { transform: rotateY(0deg); }
-            100% { transform: rotateY(180deg); }
-        }
-
-        .card-face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
             border-radius: 14px;
             border: 2px solid var(--border);
+            background: linear-gradient(160deg, #1a1f1a, #14181c);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            cursor: default;
+        }
+        .card-slot::before,
+        .card-slot::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 18%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .card-slot::before {
+            top: 0;
+            background: linear-gradient(to bottom, rgba(10,14,15,0.92), transparent);
+        }
+        .card-slot::after {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(10,14,15,0.92), transparent);
+        }
+        .card-slot .slot-label {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            font-size: 11px;
+            color: #666;
+            letter-spacing: 3px;
+            pointer-events: none;
+        }
+
+        .card-reel {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.5s cubic-bezier(0.1, 0.7, 0.2, 1);
+        }
+        .card-reel.spinning {
+            transition: none;
+        }
+
+        .card-item {
+            width: 100%;
+            aspect-ratio: 3 / 4;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 12px;
-            overflow: hidden;
-        }
-
-        .card-front {
-            background: linear-gradient(160deg, #1a1f1a, #14181c);
-        }
-
-        .card-front .question-mark {
-            font-size: 72px;
-            opacity: 0.15;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 8px;
-        }
-
-        .card-front .slot-label {
-            font-size: 11px;
-            color: #666;
-            letter-spacing: 3px;
-            text-align: center;
-        }
-
-        .card-back {
+            flex-shrink: 0;
             background: linear-gradient(160deg, #1e2420, #14181c);
-            transform: rotateY(180deg);
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            position: relative;
         }
-
-        .card-back .card-image {
+        .card-item .card-image {
             width: 100%;
             flex: 1;
             display: flex;
@@ -223,14 +261,12 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             font-size: 56px;
             overflow: hidden;
         }
-
-        .card-back .card-image img {
+        .card-item .card-image img {
             width: 100%;
             height: 100%;
             object-fit: contain;
         }
-
-        .card-back .card-name {
+        .card-item .card-name {
             font-size: 15px;
             color: #f0c040;
             font-weight: 700;
@@ -240,24 +276,21 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             line-height: 1.2;
             margin-bottom: 1px;
         }
-
-        .card-back .card-type {
+        .card-item .card-type {
             font-size: 10px;
             color: #888;
             letter-spacing: 2px;
             text-align: center;
             margin-bottom: 2px;
         }
-
-        .card-back .card-desc {
+        .card-item .card-desc {
             font-size: 9px;
             color: #666;
             text-align: center;
             padding: 0 4px;
             line-height: 1.3;
         }
-
-        .card-back .card-rarity {
+        .card-item .card-rarity {
             position: absolute;
             top: 10px;
             right: 10px;
@@ -317,6 +350,24 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
         .draw-btn:hover::after {
             left: 100%;
         }
+        .draw-btn.secondary {
+            background: transparent;
+            color: #ccc;
+            border: 2px solid var(--border);
+            box-shadow: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            letter-spacing: 4px;
+        }
+        .draw-btn.secondary:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 4px 20px rgba(240,192,64,0.15);
+        }
+        .draw-btn.secondary:active {
+            transform: translateY(0);
+        }
         .draw-cost {
             font-size: 13px;
             color: #555;
@@ -325,22 +376,80 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             margin-top: 8px;
         }
 
-        /* ========== 底部图鉴 ========== */
-        .legend-section {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 24px 28px;
-            border: 1px solid var(--border);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        /* ========== 弹窗 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
         }
-        .legend-title {
-            font-size: 16px;
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            background: var(--card-bg);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-panel {
+            transform: translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .modal-title {
+            font-size: 18px;
             font-weight: 700;
             color: var(--gold);
             letter-spacing: 4px;
-            text-align: center;
-            margin-bottom: 20px;
         }
+        .modal-close {
+            background: none;
+            border: 1px solid var(--border);
+            color: #888;
+            font-size: 20px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            border-color: #e04040;
+            color: #e04040;
+            background: rgba(224,64,64,0.1);
+        }
+        .modal-body {
+            padding: 24px 28px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* ========== 图鉴 ========== */
         .legend-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -394,6 +503,69 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             flex-shrink: 0;
         }
 
+        /* ========== 历史记录 ========== */
+        .history-empty {
+            text-align: center;
+            color: #555;
+            font-size: 14px;
+            padding: 40px 0;
+            letter-spacing: 2px;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .history-entry {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+        .history-entry-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .history-entry-time {
+            font-size: 12px;
+            color: #666;
+            letter-spacing: 2px;
+        }
+        .history-entry-index {
+            font-size: 12px;
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        .history-entry-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .history-item-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 11px;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+        .history-item-tag .hi-emoji {
+            font-size: 14px;
+        }
+        .history-item-tag .hi-label {
+            font-size: 9px;
+            color: #555;
+        }
+
         @media (max-width: 800px) {
             .cards-row-top {
                 grid-template-columns: repeat(4, 1fr);
@@ -407,35 +579,43 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
                 width: calc((100% - 24px) / 4);
                 max-width: none;
             }
-            .card-front .question-mark {
-                font-size: 48px;
-            }
-            .card-front .slot-label {
-                font-size: 9px;
-            }
-            .card-back .card-image {
+            .card-item .card-image {
                 font-size: 36px;
                 min-height: 40px;
             }
-            .card-back .card-name {
+            .card-item .card-name {
                 font-size: 12px;
             }
-            .card-back .card-type {
+            .card-item .card-type {
                 font-size: 8px;
             }
-            .card-back .card-desc {
+            .card-item .card-desc {
                 font-size: 8px;
+            }
+            .card-slot .slot-label {
+                font-size: 9px;
             }
             .title {
-                font-size: 22px;
+                font-size: 28px;
             }
             .draw-btn {
                 padding: 12px 40px;
                 font-size: 16px;
             }
+            .draw-btn.secondary {
+                padding: 10px 20px;
+                font-size: 13px;
+                letter-spacing: 2px;
+            }
             .legend-grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 10px;
+            }
+            .modal-header {
+                padding: 14px 16px;
+            }
+            .modal-body {
+                padding: 16px;
             }
         }
         @media (max-width: 480px) {
@@ -454,46 +634,41 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
                 width: calc((100% - 15px) / 4);
                 max-width: none;
             }
-            .card-inner {
+            .card-slot {
                 border-radius: 10px;
-            }
-            .card-face {
-                border-radius: 10px;
-                padding: 6px;
                 border-width: 1px;
             }
-            .card-front .question-mark {
-                font-size: 36px;
-                margin-bottom: 4px;
+            .card-item {
+                padding: 6px;
             }
-            .card-front .slot-label {
-                font-size: 8px;
-                letter-spacing: 1px;
-            }
-            .card-back .card-image {
+            .card-item .card-image {
                 font-size: 28px;
                 min-height: 30px;
                 margin-bottom: 3px;
             }
-            .card-back .card-name {
+            .card-item .card-name {
                 font-size: 10px;
                 letter-spacing: 1px;
             }
-            .card-back .card-type {
+            .card-item .card-type {
                 font-size: 7px;
                 letter-spacing: 1px;
             }
-            .card-back .card-desc {
+            .card-item .card-desc {
                 font-size: 7px;
             }
-            .card-back .card-rarity {
+            .card-item .card-rarity {
                 width: 6px;
                 height: 6px;
                 top: 6px;
                 right: 6px;
             }
+            .card-slot .slot-label {
+                font-size: 8px;
+                letter-spacing: 1px;
+            }
             .title {
-                font-size: 18px;
+                font-size: 24px;
                 letter-spacing: 3px;
             }
             .subtitle {
@@ -505,6 +680,11 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
                 font-size: 14px;
                 letter-spacing: 4px;
             }
+            .draw-btn.secondary {
+                padding: 8px 16px;
+                font-size: 12px;
+                letter-spacing: 2px;
+            }
             .draw-cost {
                 font-size: 11px;
             }
@@ -512,8 +692,11 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
                 grid-template-columns: 1fr;
                 gap: 8px;
             }
-            .legend-section {
-                padding: 16px 12px;
+            .modal-header {
+                padding: 12px 14px;
+            }
+            .modal-body {
+                padding: 12px;
             }
             .header {
                 margin-bottom: 2px;
@@ -525,12 +708,20 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
             .draw-section {
                 margin-bottom: 14px;
             }
+            .history-entry {
+                padding: 12px 14px;
+            }
+            .history-item-tag {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
         }
     </style>
 </head>
 <body>
 
     <div class="particles" id="particles"></div>
+    <div class="vignette"></div>
 
     <div class="main-container">
         <div class="header">
@@ -547,13 +738,35 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
         <!-- 抽卡按钮 -->
         <div class="draw-section">
             <button class="draw-btn" id="drawBtn">抽 卡</button>
+            <button class="draw-btn secondary" id="legendBtn">📋 图鉴</button>
+            <button class="draw-btn secondary" id="historyBtn">📜 历史</button>
         </div>
         <div class="draw-cost">无限抽卡 · 按空格键抽卡</div>
+    </div>
 
-        <!-- 底部图鉴 -->
-        <div class="legend-section">
-            <div class="legend-title">📋 装备图鉴</div>
-            <div class="legend-grid" id="legendGrid"></div>
+    <!-- 图鉴弹窗 -->
+    <div class="modal-overlay" id="legendModal">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <span class="modal-title">📋 装备图鉴</span>
+                <button class="modal-close" id="legendClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="legend-grid" id="legendGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录弹窗 -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <span class="modal-title">📜 抽卡历史</span>
+                <button class="modal-close" id="historyClose">✕</button>
+            </div>
+            <div class="modal-body" id="historyBody">
+                <div class="history-empty">暂无抽卡记录</div>
+            </div>
         </div>
     </div>
 
@@ -648,13 +861,21 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
 
             var isDrawing = false;
             var currentResults = [0, 0, 0, 0, 0, 0, 0];
+            var drawHistory = []; // 会话历史记录
 
             var cardsRowTop = document.getElementById('cardsRowTop');
             var cardsRowBottom = document.getElementById('cardsRowBottom');
             var drawBtn = document.getElementById('drawBtn');
+            var legendBtn = document.getElementById('legendBtn');
+            var historyBtn = document.getElementById('historyBtn');
             var legendGrid = document.getElementById('legendGrid');
+            var legendModal = document.getElementById('legendModal');
+            var legendClose = document.getElementById('legendClose');
+            var historyModal = document.getElementById('historyModal');
+            var historyClose = document.getElementById('historyClose');
+            var historyBody = document.getElementById('historyBody');
 
-            function createCardBackHTML(item, cfg) {
+            function createCardItemHTML(item, cfg) {
                 var imgHTML = '';
                 if (item.image) {
                     imgHTML = '<img src="' + item.image + '" alt="' + item.name + '">';
@@ -675,21 +896,21 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
 
                 for (var i = 0; i < 7; i++) {
                     var cfg = slotConfig[i];
-                    var firstItem = cfg.pool[0];
+                    var pool = cfg.pool;
+                    var reelHTML = '';
+                    // 构建滚轴：重复3遍池子确保滚动时有足够内容
+                    for (var r = 0; r < 3; r++) {
+                        for (var p = 0; p < pool.length; p++) {
+                            reelHTML += '<div class="card-item">' + createCardItemHTML(pool[p], cfg) + '</div>';
+                        }
+                    }
 
                     var slot = document.createElement('div');
                     slot.className = 'card-slot';
                     slot.id = 'cardSlot' + i;
                     slot.innerHTML =
-                        '<div class="card-inner" id="cardInner' + i + '">' +
-                        '<div class="card-face card-front">' +
-                        '<div class="question-mark">?</div>' +
                         '<div class="slot-label">' + cfg.label + '</div>' +
-                        '</div>' +
-                        '<div class="card-face card-back">' +
-                        createCardBackHTML(firstItem, cfg) +
-                        '</div>' +
-                        '</div>';
+                        '<div class="card-reel" id="cardReel' + i + '">' + reelHTML + '</div>';
 
                     if (i < 4) {
                         cardsRowTop.appendChild(slot);
@@ -703,44 +924,62 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
                 return Math.floor(Math.random() * pool.length);
             }
 
-            function animateCardFlip(idx, targetIndex, staggerDelay, callback) {
+            function animateCardScroll(idx, targetIndex, staggerDelay, callback) {
                 var cfg = slotConfig[idx];
-                var inner = document.getElementById('cardInner' + idx);
-                var back = inner.querySelector('.card-back');
+                var pool = cfg.pool;
+                var poolLen = pool.length;
+                var totalItems = poolLen * 3;
+                var targetItemIdx = poolLen + targetIndex;
+                var targetPercent = (targetItemIdx / totalItems) * 100;
 
-                // 重置：先翻回正面，清除动画
-                inner.classList.remove('flipped');
-                inner.classList.add('flipping');
+                var reel = document.getElementById('cardReel' + idx);
+                reel.classList.add('spinning');
 
-                // 快速翻转阶段：随机更新背面的内容，制造洗牌效果
-                var flipCount = 0;
-                var totalFlips = 8 + idx * 2;
-                var flipInterval = setInterval(function() {
-                    var randomItem = cfg.pool[Math.floor(Math.random() * cfg.pool.length)];
-                    back.innerHTML = createCardBackHTML(randomItem, cfg);
-                    flipCount++;
-                    if (flipCount >= totalFlips) {
-                        clearInterval(flipInterval);
-                        // 停止快速翻转，显示最终结果
-                        back.innerHTML = createCardBackHTML(cfg.pool[targetIndex], cfg);
-                        inner.classList.remove('flipping');
-                        inner.classList.add('flipped');
-                        currentResults[idx] = targetIndex;
-                        setTimeout(callback, 600);
+                var duration = 1600;
+                var cycles = 8;
+                var startTime = null;
+                var lastSoundTime = 0;
+                var soundGap = 70;
+
+                function step(timestamp) {
+                    if (!startTime) startTime = timestamp;
+                    var elapsed = timestamp - startTime;
+                    var progress = Math.min(elapsed / duration, 1);
+                    var ease = 1 - Math.pow(1 - progress, 3);
+                    var totalScroll = cycles * poolLen + targetIndex;
+                    var currentScroll = totalScroll * ease;
+                    var currentItemIdx = (currentScroll % totalItems + totalItems) % totalItems;
+                    reel.style.transform = 'translateY(-' + ((currentItemIdx / totalItems) * 100) + '%)';
+
+                    if (timestamp - lastSoundTime > soundGap) {
+                        playFlip();
+                        vibrate(10);
+                        lastSoundTime = timestamp;
                     }
-                }, 150);
 
-                // 启动快速翻转
-                setTimeout(function() {
-                    // 已经在 flipping 状态
-                }, staggerDelay);
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        reel.style.transform = 'translateY(-' + targetPercent + '%)';
+                        currentResults[idx] = targetIndex;
+                        playReveal();
+                        vibrate(30);
+                        requestAnimationFrame(function() {
+                            reel.classList.remove('spinning');
+                            callback();
+                        });
+                    }
+                }
+
+                requestAnimationFrame(step);
             }
 
             function performDraw() {
                 if (isDrawing) return;
-
                 isDrawing = true;
                 drawBtn.disabled = true;
+                playDrawStart();
+                vibrate(50);
 
                 var results = [];
                 for (var i = 0; i < slotConfig.length; i++) {
@@ -752,11 +991,14 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
 
                 for (var i = 0; i < totalCards; i++) {
                     (function(idx) {
-                        animateCardFlip(idx, results[idx], idx * 120, function() {
+                        animateCardScroll(idx, results[idx], 0, function() {
                             completedCount++;
                             if (completedCount >= totalCards) {
                                 isDrawing = false;
                                 drawBtn.disabled = false;
+                                playAllReveal();
+                                vibrate([40, 60, 40]);
+                                saveDrawHistory(results);
                             }
                         });
                     })(i);
@@ -784,18 +1026,120 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
 
             function createParticles() {
                 var container = document.getElementById('particles');
-                var colors = ['#f0c040', '#888', '#4a5c3a', '#fff'];
-                for (var i = 0; i < 40; i++) {
+                var colors = ['#f0c040', '#888', '#4a5c3a', '#fff', '#c89820', '#6a7a5a'];
+                for (var i = 0; i < 60; i++) {
                     var p = document.createElement('div');
                     p.className = 'particle';
                     p.style.left = Math.random() * 100 + '%';
-                    var size = Math.random() * 3 + 1;
+                    var size = Math.random() * 4 + 1;
                     p.style.width = size + 'px';
                     p.style.height = size + 'px';
-                    p.style.background = colors[Math.floor(Math.random() * colors.length)];
-                    p.style.animationDelay = Math.random() * 10 + 's';
-                    p.style.animationDuration = (Math.random() * 6 + 6) + 's';
+                    var color = colors[Math.floor(Math.random() * colors.length)];
+                    p.style.background = color;
+                    p.style.color = color;
+                    p.style.animationDelay = Math.random() * 12 + 's';
+                    p.style.animationDuration = (Math.random() * 8 + 6) + 's';
+                    if (Math.random() < 0.3) {
+                        p.classList.add('glow');
+                    }
+                    if (Math.random() < 0.1) {
+                        p.classList.add('star');
+                    }
                     container.appendChild(p);
+                }
+            }
+
+            // ========== 音效系统（Web Audio API） ==========
+            var audioCtx = null;
+            function getAudioCtx() {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                return audioCtx;
+            }
+
+            function playFlip() {
+                try {
+                    var ctx = getAudioCtx();
+                    var now = ctx.currentTime;
+                    // 短促的咔嗒声
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(800, now);
+                    osc.frequency.exponentialRampToValueAtTime(200, now + 0.06);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } catch(e) {}
+            }
+
+            function playReveal() {
+                try {
+                    var ctx = getAudioCtx();
+                    var now = ctx.currentTime;
+                    // 上升音调揭示
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch(e) {}
+            }
+
+            function playDrawStart() {
+                try {
+                    var ctx = getAudioCtx();
+                    var now = ctx.currentTime;
+                    // 低音轰鸣
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(80, now);
+                    osc.frequency.exponentialRampToValueAtTime(200, now + 0.3);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } catch(e) {}
+            }
+
+            function playAllReveal() {
+                try {
+                    var ctx = getAudioCtx();
+                    var now = ctx.currentTime;
+                    // 和弦收尾
+                    var freqs = [523, 659, 784, 1047];
+                    for (var f = 0; f < freqs.length; f++) {
+                        var osc = ctx.createOscillator();
+                        var gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freqs[f], now + f * 0.08);
+                        gain.gain.setValueAtTime(0.06, now + f * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5 + f * 0.08);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + f * 0.08);
+                        osc.stop(now + 0.5 + f * 0.08);
+                    }
+                } catch(e) {}
+            }
+
+            // ========== 震动 ==========
+            function vibrate(ms) {
+                if (navigator.vibrate) {
+                    navigator.vibrate(ms);
                 }
             }
 
@@ -813,6 +1157,86 @@ c:\Users\吕\Desktop\抽卡\新建 文本文档 (2).html
                 renderLegend();
             }
             init();
+
+            // ========== 弹窗控制 ==========
+            function openModal(modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeModal(modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            legendBtn.addEventListener('click', function() {
+                openModal(legendModal);
+            });
+            legendClose.addEventListener('click', function() {
+                closeModal(legendModal);
+            });
+            legendModal.addEventListener('click', function(e) {
+                if (e.target === legendModal) closeModal(legendModal);
+            });
+
+            historyBtn.addEventListener('click', function() {
+                renderHistory();
+                openModal(historyModal);
+            });
+            historyClose.addEventListener('click', function() {
+                closeModal(historyModal);
+            });
+            historyModal.addEventListener('click', function(e) {
+                if (e.target === historyModal) closeModal(historyModal);
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal(legendModal);
+                    closeModal(historyModal);
+                }
+            });
+
+            // ========== 历史记录 ==========
+            function saveDrawHistory(results) {
+                var entry = {
+                    time: new Date().toLocaleString('zh-CN'),
+                    results: results.slice()
+                };
+                drawHistory.unshift(entry);
+                // 最多保留50条
+                if (drawHistory.length > 50) {
+                    drawHistory.length = 50;
+                }
+            }
+
+            function renderHistory() {
+                if (drawHistory.length === 0) {
+                    historyBody.innerHTML = '<div class="history-empty">暂无抽卡记录</div>';
+                    return;
+                }
+                var html = '<div class="history-list">';
+                for (var i = 0; i < drawHistory.length; i++) {
+                    var entry = drawHistory[i];
+                    html += '<div class="history-entry">';
+                    html += '<div class="history-entry-header">';
+                    html += '<span class="history-entry-index">第 ' + (drawHistory.length - i) + ' 次抽卡</span>';
+                    html += '<span class="history-entry-time">' + entry.time + '</span>';
+                    html += '</div>';
+                    html += '<div class="history-entry-items">';
+                    for (var j = 0; j < entry.results.length; j++) {
+                        var cfg = slotConfig[j];
+                        var item = cfg.pool[entry.results[j]];
+                        html += '<span class="history-item-tag">';
+                        html += '<span class="hi-emoji">' + (item.emoji || '❓') + '</span>';
+                        html += '<span>' + item.name + '</span>';
+                        html += '<span class="hi-label">' + cfg.label + '</span>';
+                        html += '</span>';
+                    }
+                    html += '</div></div>';
+                }
+                html += '</div>';
+                historyBody.innerHTML = html;
+            }
 
             // ========== PWA Service Worker ==========
             if ('serviceWorker' in navigator) {
